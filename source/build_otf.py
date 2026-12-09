@@ -74,7 +74,7 @@ for opsz, style in STYLES:
     fb.setupOS2(sTypoAscender=o.sTypoAscender, sTypoDescender=o.sTypoDescender, sTypoLineGap=0,
                 usWinAscent=o.usWinAscent, usWinDescent=o.usWinDescent, sxHeight=o.sxHeight,
                 sCapHeight=o.sCapHeight, xAvgCharWidth=o.xAvgCharWidth, achVendID='NONE',
-                fsType=0, usWeightClass=400, fsSelection=0x40)
+                fsType=0, usWeightClass=400, fsSelection=0xC0, version=4)   # REGULAR | USE_TYPO_METRICS
     fb.font['OS/2'].panose = o.panose
     fb.setupPost(isFixedPitch=1, underlinePosition=inst['post'].underlinePosition,
                  underlineThickness=inst['post'].underlineThickness)

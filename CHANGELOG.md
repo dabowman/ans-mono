@@ -2,6 +2,16 @@
 
 All notable changes to Ans Mono. Versions follow [Semantic Versioning](https://semver.org); the font files carry the same version in their name table (`Version 1.400` = 1.4.0, `Version 1.501` = 1.5.1).
 
+## [1.6.0] - 2026-12-09
+
+### Added
+- **Descenders** (OpenType `ss02`, CSS `font-feature-settings: "ss02"`): g, j, p, q, y and μ sit on the baseline with tails two dot rows below it, instead of the TI-84's raised forms. Each keeps its original drawing and gains the bowl row it gave up. The raised forms stay the default.
+- CSS helper `.ans-mono-descenders` (sets `ss02` and a 9-dot `line-height: 1.125`).
+
+### Changed
+- `usWinDescent` now covers the second descender row so Windows doesn't clip it, and `USE_TYPO_METRICS` is set. Line spacing on Windows now follows the typo metrics (8 dots, as on macOS) instead of the slightly taller win metrics. The line box everywhere else is unchanged.
+- At scroll ±8 the 9-row descender glyphs are fully out, like every other glyph.
+
 ## [1.5.2] - 2026-10-14
 
 ### Fixed
