@@ -9,7 +9,7 @@ opsz  Optical size 8–144. Every dot is its own square, inset from its cell by 
       depends on opsz: overlapping (solid) up to 16px, opening into a visible LCD grid at display
       sizes. The gap curve lives in masters (8, 16, 32, 72, 144), not in an avar map: Figma applies
       avar to its optical-size slider but not to the named styles, so Display (72) drew half the slider's gap at 72.
-SCRL  Scroll -8–8, in whole dot rows. The 8-row cell is a fixed window; the bitmap slides through
+SCRL  Scroll -8–8, in whole dot rows. The 8-row cell (9 rows for ss02 descenders) is a fixed window; the bitmap slides through
       it by switching dots on and off (an off dot is a zero-area contour on its own centre), so the
       grid never moves. -8..0 rises in from below, 8..0 drops in from above. A stepped avar map
       holds every whole row flat, so a linear animation steps row by row with no half-lit dots.

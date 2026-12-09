@@ -8,15 +8,15 @@ A 5×7 pixel monospace after the TI-84 Plus home screen. 192 characters plus 26 
 
 ```
 css/
-  ans-mono.css                     @font-face by URL + helper classes           2.0 KB
-  ans-mono.embedded.css            same, font embedded as a data: URI          10.3 KB
+  ans-mono.css                     @font-face by URL + helper classes           2.5 KB
+  ans-mono.embedded.css            same, font embedded as a data: URI          11.0 KB
   ans-mono-scroll.css              numerals with the scroll axis, by URL        1.5 KB  (opt-in)
-  ans-mono-scroll.embedded.css     same, embedded                              33.1 KB  (opt-in)
+  ans-mono-scroll.embedded.css     same, embedded                              33.0 KB  (opt-in)
 fonts/
-  web/       AnsMono-VF.woff2                    core: opsz axis               6.2 KB
-             AnsMono-Regular.woff2               static, solid                  4.7 KB
-             AnsMono-Numerals-Scroll-VF.woff2    numerals: opsz + SCRL         23.7 KB
-             AnsMono-Scroll-VF.woff2             everything: opsz + SCRL       96.6 KB
+  web/       AnsMono-VF.woff2                    core: opsz axis               6.4 KB
+             AnsMono-Regular.woff2               static, solid                  4.8 KB
+             AnsMono-Numerals-Scroll-VF.woff2    numerals: opsz + SCRL         23.6 KB
+             AnsMono-Scroll-VF.woff2             everything: opsz + SCRL      100.5 KB
   variable/  AnsMono-VF.ttf, AnsMono-Scroll-VF.ttf          desktop variable fonts
   otf/       AnsMono-Text / SmallDisplay / Display / Poster .otf   desktop static (CFF)
 source/      glyph bitmaps and build scripts
@@ -27,7 +27,7 @@ source/      glyph bitmaps and build scripts
 Pick one stylesheet:
 
 ```html
-<!-- Bundled asset: browser fetches fonts/web/AnsMono-VF.woff2 (4.4 KB) -->
+<!-- Bundled asset: browser fetches fonts/web/AnsMono-VF.woff2 (6.4 KB) -->
 <link rel="stylesheet" href="ans-mono/css/ans-mono.css">
 
 <!-- No font request at all: the font is inside the CSS -->
@@ -83,11 +83,11 @@ Small caps are drawn 5 dots tall on the lowercase body (OpenType `smcp` and `c2s
 The TI-84 draws g, j, p, q, y and μ raised so they fit the 5×7 grid. That is the default, and it stays faithful to the calculator. Stylistic set 2 (`ss02`, "Descenders") extends the grid two dot rows below the baseline, so those letters sit on the baseline with their tails below it, which reads more naturally in running text.
 
 ```css
-.body { font-feature-settings: "ss02"; line-height: 1.125; }
+.body { font-feature-settings: "ss02"; line-height: 1.25; }
 /* or the helper class: class="ans-mono ans-mono-descenders" */
 ```
 
-The tails reach one dot past the font's 8-dot line box, so give `ss02` text a line height of at least 9 dots (`1.125`), or a tail can touch the capitals on the line below. The helper class sets both. The unlit-cell layer (`ss01`) stays 8 dots tall, so tails hang below an unlit readout grid. Small caps take priority over `ss02`.
+The tails reach one dot past the font's 8-dot line box, so give `ss02` text a line height of 10 dots (`1.25`) to keep an empty dot row between a tail and the capitals on the line below, as default text has. At 9 dots (`1.125`) the tails touch those capitals, and a single-line box with `overflow: hidden` cuts off the bottom tail row. The helper class sets `ss02` and `1.25`. The unlit-cell layer (`ss01`) stays 8 dots tall, so tails hang below an unlit readout grid. Small caps take priority over `ss02`.
 
 ### LCD readouts: lit over unlit
 
@@ -138,7 +138,7 @@ The cell is 8 dots tall, so vertical eighths are exact, which makes the lower fi
 
 ### Scroll (`SCRL`, −8 to 8): opt-in
 
-Characters slide through a fixed 8-row window by switching dots on and off. The grid never moves.
+Characters slide through a fixed window (8 rows, 9 for the `ss02` descender glyphs) by switching dots on and off. The grid never moves.
 
 | Animate | Effect |
 |---|---|

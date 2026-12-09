@@ -6,7 +6,7 @@ and you get a readout whose unlit pixels line up dot for dot with the lit ones, 
 
 ss02 "Descenders": g j p q y μ swap the TI-84's raised forms for alternates that sit on the baseline
 and hang two dot rows below it (the DESC bitmaps, 9 rows tall). The original constrained grid stays
-the default. The line box is unchanged (8 dots), so give ss02 text a line-height of 9/8 or more.
+the default. The line box is unchanged (8 dots), so give ss02 text a line-height of 10/8 (9/8 at the very least).
 """
 
 CELL = 6                                   # default advance, in dots

@@ -48,10 +48,10 @@ def core(embed):
 
 /* Descenders (OpenType ss02): g j p q y μ sit on the baseline with tails two dots below it,
    instead of the TI-84's raised forms. The tails reach one dot past the 8-dot line box, so the
-   line-height is 9 dots (9/8) to keep them clear of the line below. */
+   line-height is 10 dots (10/8): one row for the tail, one clear row before the line below. */
 .ans-mono-descenders {{
   font-feature-settings: "ss02";
-  line-height: 1.125;
+  line-height: 1.25;
 }}
 
 /* Unlit cells (OpenType ss01): every character, spaces included, becomes a block of dots

@@ -1,4 +1,4 @@
-/* Ans Mono Scroll: numerals subset with the SCRL axis (row-by-row roll). 23692 bytes woff2.
+/* Ans Mono Scroll: numerals subset with the SCRL axis (row-by-row roll). 23624 bytes woff2.
    Opt-in: load only where numbers animate. Covers 0-9 . , : % + − – - ( ) / # × $ € £ ¥ ¢ k K M B b and space;
    anything else falls through to "Ans Mono", so load ans-mono.css as well.
    The full scroll font with every glyph is fonts/web/AnsMono-Scroll-VF.woff2.
