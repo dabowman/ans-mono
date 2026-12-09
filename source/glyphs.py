@@ -176,6 +176,25 @@ sc('X', '#...#','.#.#.','..#..','.#.#.','#...#')
 sc('Y', '#...#','.#.#.','..#..','..#..','..#..')
 sc('Z', '#####','...#.','..#..','.#...','#####')
 
+# True descenders: unencoded alternates on a grid extended two rows below the baseline (rows 7
+# and 8), reached through the OpenType feature ss02. The TI-84 draws g j p q y μ raised so they fit
+# the 5×7 grid; here each keeps its original drawing, gains the bowl row it gave up, and sits on the
+# baseline with its tail below. Rows 0-6 as in G, row 7 = first row below the baseline, row 8 = second.
+DESC = {}
+
+def desc(ch, *rows):
+    assert len(rows) == 9, ch
+    for r in rows:
+        assert len(r) == 5, (ch, r)
+    DESC[ch] = rows
+
+desc('g', '.....','.....','.####','#...#','#...#','#...#','.####','....#','.###.')
+desc('j', '...#.','.....','..##.','...#.','...#.','...#.','...#.','#..#.','.##..')
+desc('p', '.....','.....','####.','#...#','#...#','#...#','####.','#....','#....')
+desc('q', '.....','.....','.##.#','#..##','#...#','#...#','.####','....#','....#')
+desc('y', '.....','.....','#...#','#...#','#...#','#...#','.####','....#','.###.')
+desc('μ', '.....','.....','#...#','#...#','#...#','#..##','###.#','#....','#....')
+
 # ---------------------------------------------------------------------------------------------
 # Cell graphics: drawn on the full 6×8 cell (spacing column and descender row included), so a run
 # of them tiles into one continuous dot field. Row 0 = top, row 7 = bottom of the cell.

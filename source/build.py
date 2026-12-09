@@ -5,7 +5,8 @@ _mod = importlib.import_module(sys.argv[2] if len(sys.argv) > 2 else 'glyphs')
 G = _mod.G
 SC = getattr(_mod, 'SC', {})   # small caps, keyed by capital letter
 W = getattr(_mod, 'W', {})     # advance widths in dots for non-cell glyphs (spaces)
-from features import gname, width, extra_glyphs, fea, CELL
+DESC = getattr(_mod, 'DESC', {})  # ss02 true-descender alternates (9 rows)
+from features import gname, desc_name, width, extra_glyphs, fea, CELL
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from version import NAME_VERSION, FONT_REVISION, NAME_META
@@ -81,6 +82,10 @@ for ch, rows in SC.items():
     order.append(gname(ch) + '.sc')
     glyphs[gname(ch) + '.sc'] = draw(rows)
     adv[gname(ch) + '.sc'] = CELL
+for ch, rows in DESC.items():                          # ss02 descenders
+    order.append(desc_name(ch))
+    glyphs[desc_name(ch)] = draw(rows)
+    adv[desc_name(ch)] = CELL
 for name, (rows, w) in extra_glyphs(G, W).items():     # ss01 unlit cells
     order.append(name)
     glyphs[name] = draw(rows)
@@ -102,14 +107,16 @@ fb.setupNameTable({
     "version": NAME_VERSION,
     **NAME_META,
 })
+# The line box stays 8 dots (typo/hhea). usWinDescent covers the ss02 descenders' second row so
+# Windows doesn't clip them; USE_TYPO_METRICS (fsSelection bit 7) keeps Windows line spacing on typo.
 fb.setupOS2(sTypoAscender=7 * P, sTypoDescender=-P, sTypoLineGap=0,
-            usWinAscent=7 * P, usWinDescent=P, sxHeight=5 * P, sCapHeight=7 * P,
+            usWinAscent=7 * P, usWinDescent=2 * P, fsSelection=0xC0, version=4, sxHeight=5 * P, sCapHeight=7 * P,
             xAvgCharWidth=ADV, achVendID="NONE",
             fsType=0)
 from fontTools.ttLib.tables.O_S_2f_2 import Panose
 pn = Panose(); pn.bFamilyType = 2; pn.bProportion = 9
 fb.font["OS/2"].panose = pn
-fb.addOpenTypeFeatures(fea(G, SC, W))
+fb.addOpenTypeFeatures(fea(G, SC, W, DESC))
 fb.setupPost(isFixedPitch=1, underlinePosition=-P // 2, underlineThickness=P)
 fb.font["head"].fontRevision = FONT_REVISION
 fb.save(OUT + ".ttf")

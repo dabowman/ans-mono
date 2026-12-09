@@ -74,12 +74,18 @@ for opsz, style in STYLES:
     fb.setupOS2(sTypoAscender=o.sTypoAscender, sTypoDescender=o.sTypoDescender, sTypoLineGap=0,
                 usWinAscent=o.usWinAscent, usWinDescent=o.usWinDescent, sxHeight=o.sxHeight,
                 sCapHeight=o.sCapHeight, xAvgCharWidth=o.xAvgCharWidth, achVendID='NONE',
-                fsType=0, usWeightClass=400, fsSelection=0x40)
+                fsType=0, usWeightClass=400, fsSelection=0xC0, version=4)   # REGULAR | USE_TYPO_METRICS
     fb.font['OS/2'].panose = o.panose
     fb.setupPost(isFixedPitch=1, underlinePosition=inst['post'].underlinePosition,
                  underlineThickness=inst['post'].underlineThickness)
     if 'GSUB' in inst:
         fb.font['GSUB'] = inst['GSUB']
+        # Carry over the UI names (stylistic set labels) that FeatureParams point to.
+        ids = {fr.Feature.FeatureParams.UINameID for fr in inst['GSUB'].table.FeatureList.FeatureRecord
+               if fr.Feature.FeatureParams is not None and hasattr(fr.Feature.FeatureParams, 'UINameID')}
+        for rec in inst['name'].names:
+            if rec.nameID in ids:
+                fb.font['name'].setName(rec.toUnicode(), rec.nameID, rec.platformID, rec.platEncID, rec.langID)
     path = os.path.join(OUTDIR, f'{ps}.otf')
     fb.font['head'].fontRevision = FONT_REVISION
     fb.save(path)

@@ -9,7 +9,7 @@ opsz  Optical size 8–144. Every dot is its own square, inset from its cell by 
       depends on opsz: overlapping (solid) up to 16px, opening into a visible LCD grid at display
       sizes. The gap curve lives in masters (8, 16, 32, 72, 144), not in an avar map: Figma applies
       avar to its optical-size slider but not to the named styles, so Display (72) drew half the slider's gap at 72.
-SCRL  Scroll -8–8, in whole dot rows. The 8-row cell is a fixed window; the bitmap slides through
+SCRL  Scroll -8–8, in whole dot rows. The 8-row cell (9 rows for ss02 descenders) is a fixed window; the bitmap slides through
       it by switching dots on and off (an off dot is a zero-area contour on its own centre), so the
       grid never moves. -8..0 rises in from below, 8..0 drops in from above. A stepped avar map
       holds every whole row flat, so a linear animation steps row by row with no half-lit dots.
@@ -37,7 +37,8 @@ _mod = importlib.import_module(MOD)
 G = _mod.G
 SC = getattr(_mod, 'SC', {})   # small caps (unencoded; smcp / c2sc)
 W = getattr(_mod, 'W', {})     # advance widths in dots for non-cell glyphs (spaces)
-from features import gname, width, extra_glyphs, fea, CELL
+DESC = getattr(_mod, 'DESC', {})  # ss02 true-descender alternates (9 rows)
+from features import gname, desc_name, width, extra_glyphs, fea, CELL
 PS = NAME.replace(' ', '') + ('Scroll' if SCROLL_AXIS else '')
 
 UPM, P, H = 1024, 128, 64      # 8 dot rows per em; H = half a dot
@@ -66,13 +67,15 @@ NOTDEF = ['#####', '#...#', '#...#', '#...#', '#...#', '#...#', '#####', '.....'
 def draw(rows, inset, shift):
     """shift = SCRL value: display row r shows source row r + shift."""
     w = max(len(r) for r in rows)
-    rows = [r.ljust(w, '.') for r in rows] + ['.' * w] * (ROWS - len(rows))
+    n = max(ROWS, len(rows))                           # 9 for the ss02 descenders
+    rows = [r.ljust(w, '.') for r in rows] + ['.' * w] * (n - len(rows))
     cols = [c for c in range(w) if any(row[c] == '#' for row in rows)]
     coords, ends = [(XMIN, 0)], [0]                    # left anchor: xMin is XMIN in every master
     for c in cols:
-        for r in range(ROWS) if SCROLL_AXIS else [r for r in range(ROWS) if rows[r][c] == '#']:
+        for r in range(n) if SCROLL_AXIS else [r for r in range(n) if rows[r][c] == '#']:
             src = r + shift
-            on = 0 <= src < ROWS and rows[src][c] == '#'
+            # at ±8 every glyph is fully out, 9-row descenders included
+            on = 0 <= src < n and rows[src][c] == '#' and abs(shift) < ROWS
             cx, cy = c * P + H, (6 - r) * P + H
             h = (H - inset) if on else 0
             coords += [(cx - h, cy + h), (cx + h, cy + h), (cx + h, cy - h), (cx - h, cy - h)]
@@ -99,6 +102,10 @@ def build_master(inset, shift, path):
         order.append(gname(ch) + '.sc')
         glyphs[gname(ch) + '.sc'] = draw(rows, inset, shift)
         adv[gname(ch) + '.sc'] = CELL
+    for ch, rows in DESC.items():                          # ss02 descenders
+        order.append(desc_name(ch))
+        glyphs[desc_name(ch)] = draw(rows, inset, shift)
+        adv[desc_name(ch)] = CELL
     for name, (rows, w) in extra_glyphs(G, W).items():     # ss01 unlit cells
         order.append(name)
         glyphs[name] = draw(rows, inset, shift)
@@ -116,12 +123,14 @@ def build_master(inset, shift, path):
         "psName": PS + "-Regular", "version": NAME_VERSION,
         **NAME_META,
     })
+    # Line box stays 8 dots (typo/hhea); win metrics cover the ss02 descenders so Windows doesn't
+    # clip them, and USE_TYPO_METRICS (fsSelection bit 7) keeps Windows line spacing on typo.
     fb.setupOS2(sTypoAscender=7 * P, sTypoDescender=-P, sTypoLineGap=0,
-                usWinAscent=7 * P + 16, usWinDescent=P + 16, sxHeight=5 * P, sCapHeight=7 * P,
+                usWinAscent=7 * P + 16, usWinDescent=2 * P + 16, fsSelection=0xC0, version=4, sxHeight=5 * P, sCapHeight=7 * P,
                 xAvgCharWidth=ADV, achVendID="NONE", fsType=0)
     pn = Panose(); pn.bFamilyType = 2; pn.bProportion = 9
     fb.font["OS/2"].panose = pn
-    fb.addOpenTypeFeatures(fea(G, SC, W))
+    fb.addOpenTypeFeatures(fea(G, SC, W, DESC))
     fb.setupPost(isFixedPitch=1, underlinePosition=-H, underlineThickness=P)
     fb.save(path)
 

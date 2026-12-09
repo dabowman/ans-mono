@@ -1,10 +1,11 @@
-/* Ans Mono: core web font, variable on opsz (optical size). 6208 bytes woff2.
+/* Ans Mono: core web font, variable on opsz (optical size). 6380 bytes woff2.
    Dot gaps open automatically from ~32px (font-optical-sizing: auto); font-optical-sizing: none keeps it solid.
    Small caps: font-variant-caps: small-caps | all-small-caps.
-   Unlit cells: font-feature-settings: "ss01" (or .ans-mono-unlit / .ans-mono-readout below). */
+   Unlit cells: font-feature-settings: "ss01" (or .ans-mono-unlit / .ans-mono-readout below).
+   Descenders: font-feature-settings: "ss02" (or .ans-mono-descenders below) puts g j p q y μ on the baseline. */
 @font-face {
   font-family: "Ans Mono";
-  src: url("../fonts/web/AnsMono-VF.woff2?v=1.5.2") format("woff2");
+  src: url("../fonts/web/AnsMono-VF.woff2?v=1.6.0") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -18,6 +19,14 @@
 
 .ans-mono-sc {
   font-variant-caps: all-small-caps;
+}
+
+/* Descenders (OpenType ss02): g j p q y μ sit on the baseline with tails two dots below it,
+   instead of the TI-84's raised forms. The tails reach one dot past the 8-dot line box, so the
+   line-height is 10 dots (10/8): one row for the tail, one clear row before the line below. */
+.ans-mono-descenders {
+  font-feature-settings: "ss02";
+  line-height: 1.25;
 }
 
 /* Unlit cells (OpenType ss01): every character, spaces included, becomes a block of dots
